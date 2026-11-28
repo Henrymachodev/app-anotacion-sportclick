@@ -177,6 +177,94 @@ function toggleTheme() {
 }
 
 /**
+ * Image and Logo Utilities
+ */
+function isImageUrl(val) {
+  if (!val || typeof val !== 'string') return false;
+  return (
+    val.startsWith('data:image') ||
+    val.startsWith('http://') ||
+    val.startsWith('https://') ||
+    val.startsWith('blob:') ||
+    /\.(png|jpe?g|svg|webp)($|\?)/i.test(val)
+  );
+}
+
+function renderBadgeHtml(logoBadge, size = '22px') {
+  if (!logoBadge) return '⚾';
+  if (isImageUrl(logoBadge)) {
+    return `<img src="${logoBadge}" alt="Logo" style="width:${size}; height:${size}; object-fit:contain; vertical-align:middle; border-radius:3px;">`;
+  }
+  return logoBadge;
+}
+
+function compressImageFile(file, maxWidth = 260, maxHeight = 260, quality = 0.85) {
+  return new Promise((resolve, reject) => {
+    if (!file || !file.type.startsWith('image/')) {
+      return reject(new Error('Archivo no es una imagen válida'));
+    }
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        let width = img.width;
+        let height = img.height;
+        if (width > height) {
+          if (width > maxWidth) {
+            height = Math.round((height * maxWidth) / width);
+            width = maxWidth;
+          }
+        } else {
+          if (height > maxHeight) {
+            width = Math.round((width * maxHeight) / height);
+            height = maxHeight;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        const format = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+        const dataUrl = canvas.toDataURL(format, quality);
+        resolve(dataUrl);
+      };
+      img.onerror = () => reject(new Error('No se pudo cargar la imagen'));
+      img.src = e.target.result;
+    };
+    reader.onerror = () => reject(new Error('Error al leer archivo'));
+    reader.readAsDataURL(file);
+  });
+}
+
+function applyTeamLogoBadge(element, logoBadge, primaryColor) {
+  if (!element) return;
+  if (primaryColor) element.style.background = primaryColor;
+  if (isImageUrl(logoBadge)) {
+    element.innerHTML = `<img src="${logoBadge}" alt="Logo" class="team-logo-img">`;
+    element.classList.add('has-image-logo');
+  } else {
+    element.innerHTML = '';
+    element.textContent = logoBadge || '⚾';
+    element.classList.remove('has-image-logo');
+  }
+}
+
+function renderUserAvatarElement(element, user) {
+  if (!element || !user) return;
+  const photoUrl = user.photo || user.avatar_url;
+  if (photoUrl && isImageUrl(photoUrl)) {
+    element.innerHTML = `<img src="${photoUrl}" alt="${user.name}" style="width:100%; height:100%; object-fit:cover; border-radius:inherit;">`;
+  } else {
+    const initials = (user.name || 'AN').split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase();
+    element.innerHTML = '';
+    element.textContent = initials;
+  }
+}
+
+let currentProfileTempPhoto = undefined;
+
+/**
  * Initialize User Session and Profile UI
  */
 function initUserSession() {
@@ -184,15 +272,17 @@ function initUserSession() {
   if (!StorageService.isUserLoggedIn()) {
     if (gate) gate.style.display = 'flex';
     if (DOM.userNameSm) DOM.userNameSm.textContent = 'Ingresar';
-    if (DOM.userAvatarSm) DOM.userAvatarSm.textContent = '🔒';
+    if (DOM.userAvatarSm) {
+      DOM.userAvatarSm.innerHTML = '';
+      DOM.userAvatarSm.textContent = '🔒';
+    }
     return;
   }
 
   if (gate) gate.style.display = 'none';
   const user = StorageService.getUser();
   if (user && user.name) {
-    const initials = user.name.split(' ').map(n => n[0]).slice(0, 2).join('');
-    if (DOM.userAvatarSm) DOM.userAvatarSm.textContent = initials;
+    renderUserAvatarElement(DOM.userAvatarSm, user);
     if (DOM.userNameSm) DOM.userNameSm.textContent = user.name;
   }
 }
@@ -337,6 +427,182 @@ function attachEventListeners() {
       showToast(`¡Bienvenido(a), ${demoUser.name}!`);
     });
   }
+
+  // --- Profile Photo & Info Editing ---
+  const profilePhotoFileInput = document.getElementById('profilePhotoFileInput');
+  const profileUploadPhotoBtn = document.getElementById('profileUploadPhotoBtn');
+  const profileRemovePhotoBtn = document.getElementById('profileRemovePhotoBtn');
+  const profileEditForm = document.getElementById('profileEditForm');
+
+  profileUploadPhotoBtn?.addEventListener('click', () => {
+    profilePhotoFileInput?.click();
+  });
+
+  profilePhotoFileInput?.addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      try {
+        const dataUrl = await compressImageFile(file, 260, 260, 0.85);
+        currentProfileTempPhoto = dataUrl;
+        const avatarBig = document.getElementById('profileAvatarBig');
+        if (avatarBig) {
+          avatarBig.innerHTML = `<img src="${dataUrl}" alt="Avatar" style="width:100%; height:100%; object-fit:cover; border-radius:inherit;">`;
+        }
+        if (profileRemovePhotoBtn) profileRemovePhotoBtn.style.display = 'inline-flex';
+        showToast('Foto cargada. Haz clic en "Guardar Cambios de Perfil" para confirmar.');
+      } catch (err) {
+        showToast('Error al procesar la foto de perfil');
+      }
+    }
+  });
+
+  profileRemovePhotoBtn?.addEventListener('click', () => {
+    currentProfileTempPhoto = '';
+    const user = StorageService.getUser();
+    const avatarBig = document.getElementById('profileAvatarBig');
+    if (avatarBig) {
+      const initials = (user?.name || 'AN').split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase();
+      avatarBig.innerHTML = '';
+      avatarBig.textContent = initials;
+    }
+    if (profileRemovePhotoBtn) profileRemovePhotoBtn.style.display = 'none';
+    showToast('Foto removida. Haz clic en "Guardar Cambios de Perfil" para confirmar.');
+  });
+
+  profileEditForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const newName = document.getElementById('profileEditNameInput').value.trim();
+    const newRole = document.getElementById('profileEditRoleInput').value.trim();
+    const newLicense = document.getElementById('profileEditLicenseInput').value.trim();
+
+    if (!newName) {
+      showToast('El nombre no puede estar vacío');
+      return;
+    }
+
+    const btn = document.getElementById('btnSaveProfileChanges');
+    const origHtml = btn ? btn.innerHTML : '';
+    if (btn) {
+      btn.innerHTML = '<span>⏳</span><span>Guardando...</span>';
+      btn.disabled = true;
+    }
+
+    try {
+      let user = StorageService.getUser() || DEFAULT_USER;
+      user = {
+        ...user,
+        name: newName,
+        role: newRole || user.role || 'Anotador Oficial',
+        license: newLicense || user.license || 'Licencia Registrada',
+        updatedAt: new Date().toISOString()
+      };
+
+      if (currentProfileTempPhoto !== undefined) {
+        user.photo = currentProfileTempPhoto;
+        user.avatar_url = currentProfileTempPhoto;
+      }
+
+      StorageService.setUser(user);
+      await StorageService.saveUser(user);
+
+      if (typeof SupabaseService !== 'undefined' && SupabaseService.isConfigured()) {
+        try {
+          await SupabaseService.syncProfile(user);
+        } catch (e) {
+          console.warn('Nota sincronización perfil Supabase:', e);
+        }
+      }
+
+      initUserSession();
+      openProfileModal();
+      showToast('¡Perfil y foto actualizados exitosamente!');
+    } catch (err) {
+      console.error(err);
+      showToast('Error al guardar el perfil');
+    } finally {
+      if (btn) {
+        btn.innerHTML = origHtml;
+        btn.disabled = false;
+      }
+    }
+  });
+
+  // --- New Game Team Logo Pickers & Uploads ---
+  const visLogoFileInput = document.getElementById('visLogoFileInput');
+  const visLogoInput = document.getElementById('visLogoInput');
+  const visLogoPreview = document.getElementById('visLogoPreview');
+  const visLogoResetBtn = document.getElementById('visLogoResetBtn');
+  const visColorInput = document.getElementById('visColorInput');
+
+  visLogoFileInput?.addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      try {
+        const dataUrl = await compressImageFile(file, 260, 260, 0.85);
+        if (visLogoInput) visLogoInput.value = dataUrl;
+        applyTeamLogoBadge(visLogoPreview, dataUrl, visColorInput?.value);
+        if (visLogoResetBtn) visLogoResetBtn.style.display = 'inline-block';
+        showToast('Logo del equipo visitante cargado correctamente');
+      } catch (err) {
+        showToast('Error al procesar imagen de logo');
+      }
+    }
+  });
+
+  visLogoInput?.addEventListener('input', () => {
+    applyTeamLogoBadge(visLogoPreview, visLogoInput.value, visColorInput?.value);
+    if (visLogoResetBtn) {
+      visLogoResetBtn.style.display = isImageUrl(visLogoInput.value) ? 'inline-block' : 'none';
+    }
+  });
+
+  visColorInput?.addEventListener('input', () => {
+    if (visLogoPreview) visLogoPreview.style.background = visColorInput.value;
+  });
+
+  visLogoResetBtn?.addEventListener('click', () => {
+    if (visLogoInput) visLogoInput.value = '🦅';
+    applyTeamLogoBadge(visLogoPreview, '🦅', visColorInput?.value);
+    visLogoResetBtn.style.display = 'none';
+  });
+
+  const homeLogoFileInput = document.getElementById('homeLogoFileInput');
+  const homeLogoInput = document.getElementById('homeLogoInput');
+  const homeLogoPreview = document.getElementById('homeLogoPreview');
+  const homeLogoResetBtn = document.getElementById('homeLogoResetBtn');
+  const homeColorInput = document.getElementById('homeColorInput');
+
+  homeLogoFileInput?.addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      try {
+        const dataUrl = await compressImageFile(file, 260, 260, 0.85);
+        if (homeLogoInput) homeLogoInput.value = dataUrl;
+        applyTeamLogoBadge(homeLogoPreview, dataUrl, homeColorInput?.value);
+        if (homeLogoResetBtn) homeLogoResetBtn.style.display = 'inline-block';
+        showToast('Logo del equipo home club cargado correctamente');
+      } catch (err) {
+        showToast('Error al procesar imagen de logo');
+      }
+    }
+  });
+
+  homeLogoInput?.addEventListener('input', () => {
+    applyTeamLogoBadge(homeLogoPreview, homeLogoInput.value, homeColorInput?.value);
+    if (homeLogoResetBtn) {
+      homeLogoResetBtn.style.display = isImageUrl(homeLogoInput.value) ? 'inline-block' : 'none';
+    }
+  });
+
+  homeColorInput?.addEventListener('input', () => {
+    if (homeLogoPreview) homeLogoPreview.style.background = homeColorInput.value;
+  });
+
+  homeLogoResetBtn?.addEventListener('click', () => {
+    if (homeLogoInput) homeLogoInput.value = '🐦';
+    applyTeamLogoBadge(homeLogoPreview, '🐦', homeColorInput?.value);
+    homeLogoResetBtn.style.display = 'none';
+  });
 
   // Fast Mode Scoring Buttons
   document.querySelectorAll('[data-hit]').forEach(btn => {
@@ -650,19 +916,13 @@ function renderAll() {
 function renderScoreboard() {
   DOM.visitorCity.textContent = appState.visitor.city;
   DOM.visitorName.textContent = appState.visitor.name;
-  DOM.visitorLogo.textContent = appState.visitor.logoBadge;
+  applyTeamLogoBadge(DOM.visitorLogo, appState.visitor.logoBadge, appState.visitor.primaryColor);
   DOM.visitorScore.textContent = appState.visitor.score;
-  if (appState.visitor.primaryColor) {
-    DOM.visitorLogo.style.background = appState.visitor.primaryColor;
-  }
 
   DOM.homeCity.textContent = appState.home.city;
   DOM.homeName.textContent = appState.home.name;
-  DOM.homeLogo.textContent = appState.home.logoBadge;
+  applyTeamLogoBadge(DOM.homeLogo, appState.home.logoBadge, appState.home.primaryColor);
   DOM.homeScore.textContent = appState.home.score;
-  if (appState.home.primaryColor) {
-    DOM.homeLogo.style.background = appState.home.primaryColor;
-  }
 
   DOM.inningText.textContent = `${appState.inning}ra`;
   DOM.inningArrow.textContent = appState.isTopInning ? '▲ Alta' : '▼ Baja';
@@ -1018,14 +1278,24 @@ function generateBoxScoreHTML() {
           </thead>
           <tbody>
             <tr>
-              <td style="text-align:left;"><strong>${appState.visitor.name}</strong></td>
+              <td style="text-align:left;">
+                <div style="display:flex; align-items:center; gap:0.4rem;">
+                  ${renderBadgeHtml(appState.visitor.logoBadge, '20px')}
+                  <strong>${appState.visitor.name}</strong>
+                </div>
+              </td>
               ${visitorLineCells}
               <td style="font-weight:800; color:var(--cyan);">${appState.visitor.score}</td>
               <td>${appState.visitor.hits}</td>
               <td>${appState.visitor.errors}</td>
             </tr>
             <tr>
-              <td style="text-align:left;"><strong>${appState.home.name}</strong></td>
+              <td style="text-align:left;">
+                <div style="display:flex; align-items:center; gap:0.4rem;">
+                  ${renderBadgeHtml(appState.home.logoBadge, '20px')}
+                  <strong>${appState.home.name}</strong>
+                </div>
+              </td>
               ${homeLineCells}
               <td style="font-weight:800; color:var(--cyan);">${appState.home.score}</td>
               <td>${appState.home.hits}</td>
@@ -1038,8 +1308,9 @@ function generateBoxScoreHTML() {
 
     <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
       <div>
-        <h4 style="font-size:0.85rem; font-weight:700; color:var(--cyan); margin-bottom:0.4rem;">
-          Alineación ${appState.visitor.name} (Visitante)
+        <h4 style="font-size:0.85rem; font-weight:700; color:var(--cyan); margin-bottom:0.4rem; display:flex; align-items:center; gap:0.4rem;">
+          ${renderBadgeHtml(appState.visitor.logoBadge, '18px')}
+          <span>Alineación ${appState.visitor.name} (Visitante)</span>
         </h4>
         <div class="table-responsive-wrapper">
           <table class="stats-data-table">
@@ -1068,8 +1339,9 @@ function generateBoxScoreHTML() {
       </div>
 
       <div>
-        <h4 style="font-size:0.85rem; font-weight:700; color:var(--cyan); margin-bottom:0.4rem;">
-          Alineación ${appState.home.name} (Home Club)
+        <h4 style="font-size:0.85rem; font-weight:700; color:var(--emerald); margin-bottom:0.4rem; display:flex; align-items:center; gap:0.4rem;">
+          ${renderBadgeHtml(appState.home.logoBadge, '18px')}
+          <span>Alineación ${appState.home.name} (Home Club)</span>
         </h4>
         <div class="table-responsive-wrapper">
           <table class="stats-data-table">
@@ -1095,6 +1367,15 @@ function generateBoxScoreHTML() {
             <tbody>${renderBatters(appState.home)}</tbody>
           </table>
         </div>
+      </div>
+    </div>
+
+    <div style="margin-top:1.25rem; padding:0.75rem 1rem; background:var(--bg-surface-elevated); border:1px solid var(--border-subtle); border-radius:var(--radius-md); display:flex; justify-content:space-between; align-items:center; font-size:0.8rem;">
+      <div>
+        <strong>Anotador Oficial:</strong> ${StorageService.getUser()?.name || 'Henry Macho'} &nbsp;|&nbsp; <strong>Licencia:</strong> ${StorageService.getUser()?.license || 'WBSC Nivel II'}
+      </div>
+      <div style="color:var(--text-muted); font-size:0.75rem;">
+        Sport Click Stats • Registro Oficial
       </div>
     </div>
   `;
@@ -1124,17 +1405,39 @@ function generateFullPlayLogHTML() {
  * Profile Modal Open
  */
 function openProfileModal() {
-  const user = StorageService.getUser();
+  const user = StorageService.getUser() || DEFAULT_USER;
   const metrics = StorageService.getMetrics();
+  currentProfileTempPhoto = user.photo || user.avatar_url || '';
 
-  document.getElementById('profileName').textContent = user.name;
-  document.getElementById('profileLicense').textContent = user.license;
-  document.getElementById('profileEmail').textContent = user.email;
-  document.getElementById('profileRole').textContent = user.role;
+  const nameDisp = document.getElementById('profileNameDisplay');
+  const roleDisp = document.getElementById('profileRoleDisplay');
+  const emailDisp = document.getElementById('profileEmailDisplay');
+  const avatarBig = document.getElementById('profileAvatarBig');
+  const removePhotoBtn = document.getElementById('profileRemovePhotoBtn');
 
-  document.getElementById('metricGames').textContent = metrics.gamesScored;
-  document.getElementById('metricInnings').textContent = metrics.inningsLogged;
-  document.getElementById('metricPlays').textContent = metrics.playsProcessed;
+  if (nameDisp) nameDisp.textContent = user.name;
+  if (roleDisp) roleDisp.textContent = user.role || 'Anotador Oficial';
+  if (emailDisp) emailDisp.textContent = user.email || '';
+
+  const editName = document.getElementById('profileEditNameInput');
+  const editRole = document.getElementById('profileEditRoleInput');
+  const editLicense = document.getElementById('profileEditLicenseInput');
+
+  if (editName) editName.value = user.name || '';
+  if (editRole) editRole.value = user.role || 'Anotador Oficial';
+  if (editLicense) editLicense.value = user.license || '';
+
+  renderUserAvatarElement(avatarBig, user);
+  if (removePhotoBtn) {
+    removePhotoBtn.style.display = currentProfileTempPhoto ? 'inline-flex' : 'none';
+  }
+
+  const mGames = document.getElementById('metricGames');
+  const mInnings = document.getElementById('metricInnings');
+  const mPlays = document.getElementById('metricPlays');
+  if (mGames) mGames.textContent = metrics.gamesScored;
+  if (mInnings) mInnings.textContent = metrics.inningsLogged;
+  if (mPlays) mPlays.textContent = metrics.playsProcessed;
 
   DOM.profileModal.classList.add('open');
 }
@@ -1163,15 +1466,19 @@ function openHistoryModal() {
   } else {
     container.innerHTML = historyList.map(g => `
       <div class="history-game-card">
-        <div>
-          <div class="history-meta-title">
-            ${g.visitor.logoBadge} ${g.visitor.name} (${g.visitor.score}) vs ${g.home.name} (${g.home.score}) ${g.home.logoBadge}
+        <div style="display:flex; flex-direction:column; gap:0.25rem;">
+          <div class="history-meta-title" style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+            ${renderBadgeHtml(g.visitor.logoBadge, '22px')} 
+            <span>${g.visitor.name} (${g.visitor.score})</span>
+            <span style="color:var(--text-muted); font-size:0.8rem;">vs</span>
+            <span>(${g.home.score}) ${g.home.name}</span>
+            ${renderBadgeHtml(g.home.logoBadge, '22px')}
           </div>
           <div class="history-meta-subtitle">
             ${g.leagueName || 'Liga Oficial'} • Inning: ${g.inning} (${g.status}) • Guardado: ${new Date(g.savedAt).toLocaleDateString()}
           </div>
         </div>
-        <div style="display:flex; gap:0.5rem;">
+        <div style="display:flex; gap:0.5rem; align-items:center;">
           <button class="btn-nav btn-primary" onclick="resumeGame('${g.id}')">Reanudar</button>
           <button class="btn-nav" style="border-color:var(--crimson); color:var(--crimson);" onclick="deleteGameEntry('${g.id}')">Eliminar</button>
         </div>
@@ -1316,6 +1623,19 @@ function openNewGameModal() {
       weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
     });
   }
+
+  const visColor = document.getElementById('visColorInput')?.value || '#EAB308';
+  const visLogo = document.getElementById('visLogoInput')?.value || '🦅';
+  applyTeamLogoBadge(document.getElementById('visLogoPreview'), visLogo, visColor);
+  const visResetBtn = document.getElementById('visLogoResetBtn');
+  if (visResetBtn) visResetBtn.style.display = isImageUrl(visLogo) ? 'inline-block' : 'none';
+
+  const homeColor = document.getElementById('homeColorInput')?.value || '#DC2626';
+  const homeLogo = document.getElementById('homeLogoInput')?.value || '🐦';
+  applyTeamLogoBadge(document.getElementById('homeLogoPreview'), homeLogo, homeColor);
+  const homeResetBtn = document.getElementById('homeLogoResetBtn');
+  if (homeResetBtn) homeResetBtn.style.display = isImageUrl(homeLogo) ? 'inline-block' : 'none';
+
   DOM.newGameModal.classList.add('open');
 }
 
@@ -1336,6 +1656,14 @@ function fillSampleGameForm() {
   document.getElementById('homeAbbrInput').value = 'BRA';
   document.getElementById('homeColorInput').value = '#059669';
   document.getElementById('homeLogoInput').value = '🏹';
+
+  applyTeamLogoBadge(document.getElementById('visLogoPreview'), '🦈', '#0284C7');
+  applyTeamLogoBadge(document.getElementById('homeLogoPreview'), '🏹', '#059669');
+  const visReset = document.getElementById('visLogoResetBtn');
+  if (visReset) visReset.style.display = 'none';
+  const homeReset = document.getElementById('homeLogoResetBtn');
+  if (homeReset) homeReset.style.display = 'none';
+
   showToast('Plantilla de ejemplo cargada');
 }
 

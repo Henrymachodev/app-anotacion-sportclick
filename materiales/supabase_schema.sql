@@ -48,15 +48,17 @@ CREATE TABLE IF NOT EXISTS public.scorer_profiles (
   license TEXT,
   role TEXT DEFAULT 'Anotador Oficial',
   status TEXT DEFAULT 'Activo',
+  avatar_url TEXT,
   games_scored INT DEFAULT 0,
   innings_logged INT DEFAULT 0,
   plays_processed INT DEFAULT 0,
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
--- Si la tabla ya existía, asegurarse de que tenga las columnas password y status
+-- Si la tabla ya existía, asegurarse de que tenga las columnas password, status y avatar_url
 ALTER TABLE public.scorer_profiles ADD COLUMN IF NOT EXISTS password TEXT;
 ALTER TABLE public.scorer_profiles ADD COLUMN IF NOT EXISTS status TEXT DEFAULT 'Activo';
+ALTER TABLE public.scorer_profiles ADD COLUMN IF NOT EXISTS avatar_url TEXT;
 
 -- =============================================================================
 -- POLÍTICAS DE SEGURIDAD (Row Level Security - RLS)

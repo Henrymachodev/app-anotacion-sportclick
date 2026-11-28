@@ -530,51 +530,100 @@
 
   <!-- 1. Perfil de Anotador Modal -->
   <div id="profileModal" class="modal-overlay">
-    <div class="modal-content">
+    <div class="modal-content" style="max-width: 580px;">
       <div class="modal-header">
         <h3 class="modal-title">
           <span>👤</span>
-          <span>Perfil del Anotador Oficial</span>
+          <span>Mi Perfil de Anotador Oficial</span>
         </h3>
         <button class="btn-icon btn-close-modal">✕</button>
       </div>
-      <div class="modal-body">
-        <div style="display:flex; align-items:center; gap:1.25rem; padding-bottom:1rem; border-bottom:1px solid var(--border-subtle);">
-          <div style="width:65px; height:65px; border-radius:50%; background:linear-gradient(135deg, var(--cyan), var(--violet)); display:flex; align-items:center; justify-content:center; font-size:1.6rem; font-weight:800; color:#0B0E14;">
-            CM
+      <div class="modal-body" style="display:flex; flex-direction:column; gap:1.25rem;">
+        
+        <!-- Tarjeta de Foto y Resumen de Perfil -->
+        <div style="display:flex; align-items:center; gap:1.25rem; padding:1rem; background:var(--bg-surface-elevated); border:1px solid var(--border-subtle); border-radius:var(--radius-lg);">
+          
+          <!-- Avatar con selector de foto -->
+          <div style="position:relative; width:80px; height:80px; min-width:80px;">
+            <div id="profileAvatarBig" style="width:100%; height:100%; border-radius:50%; background:linear-gradient(135deg, var(--cyan), var(--violet)); display:flex; align-items:center; justify-content:center; font-size:1.8rem; font-weight:800; color:#0B0E14; overflow:hidden; border:2px solid var(--cyan); box-shadow:0 0 15px rgba(0,242,254,0.25);">
+              HM
+            </div>
+            <label for="profilePhotoFileInput" style="position:absolute; bottom:-4px; right:-4px; background:var(--cyan); color:#0B0E14; width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:0.85rem; border:2px solid var(--bg-surface); box-shadow:var(--shadow-sm);" title="Subir foto (JPG/PNG)">
+              📷
+            </label>
+            <input type="file" id="profilePhotoFileInput" accept="image/png, image/jpeg, image/webp" style="display:none;">
           </div>
-          <div>
-            <h4 id="profileName" style="font-size:1.2rem; font-weight:800; color:var(--text-primary);">Lic. Carlos Mendoza</h4>
-            <div id="profileRole" style="font-size:0.8rem; color:var(--cyan); font-weight:600;">Anotador Oficial WBSC</div>
-            <div id="profileLicense" style="font-size:0.75rem; color:var(--text-muted);">Licencia: WBSC-2024-89</div>
-            <div id="profileEmail" style="font-size:0.75rem; color:var(--text-muted);">carlos.mendoza@wbsc.org</div>
+
+          <div style="flex:1;">
+            <h4 id="profileNameDisplay" style="font-size:1.2rem; font-weight:800; color:var(--text-primary); margin:0;">Henry Macho</h4>
+            <div id="profileRoleDisplay" style="font-size:0.8rem; color:var(--cyan); font-weight:600; margin-top:0.2rem;">Anotador Oficial y Administrador</div>
+            <div id="profileEmailDisplay" style="font-size:0.75rem; color:var(--text-muted); margin-top:0.1rem;">henrymacho87@gmail.com</div>
+            <div style="display:flex; gap:0.5rem; margin-top:0.4rem;">
+              <button type="button" id="profileUploadPhotoBtn" class="btn-nav" style="padding:0.2rem 0.5rem; font-size:0.72rem; border-color:var(--cyan); color:var(--cyan);">
+                📷 Cambiar Foto
+              </button>
+              <button type="button" id="profileRemovePhotoBtn" class="btn-nav" style="padding:0.2rem 0.5rem; font-size:0.72rem; border-color:var(--crimson); color:var(--crimson); display:none;">
+                🗑️ Quitar Foto
+              </button>
+            </div>
           </div>
         </div>
 
-        <h5 style="font-size:0.85rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-top:0.25rem;">
-          Métricas Acumuladas en Vivo
-        </h5>
+        <!-- Formulario de Edición de Datos -->
+        <form id="profileEditForm" style="display:flex; flex-direction:column; gap:0.85rem;">
+          <h5 style="font-size:0.85rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin:0;">
+            ✏️ Editar Información de mi Cuenta
+          </h5>
 
-        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:0.75rem;">
-          <div style="background:var(--bg-surface-elevated); border:1px solid var(--border-subtle); padding:0.9rem; border-radius:var(--radius-md); text-align:center;">
-            <div id="metricGames" style="font-size:1.8rem; font-weight:800; color:var(--cyan); line-height:1;">24</div>
-            <div style="font-size:0.72rem; color:var(--text-secondary); margin-top:0.3rem;">Partidos Anotados</div>
+          <div class="form-group">
+            <label class="form-label">Nombre Completo</label>
+            <input type="text" id="profileEditNameInput" class="form-input" placeholder="Tu nombre" required>
           </div>
-          <div style="background:var(--bg-surface-elevated); border:1px solid var(--border-subtle); padding:0.9rem; border-radius:var(--radius-md); text-align:center;">
-            <div id="metricInnings" style="font-size:1.8rem; font-weight:800; color:var(--emerald); line-height:1;">208</div>
-            <div style="font-size:0.72rem; color:var(--text-secondary); margin-top:0.3rem;">Innings Registrados</div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Rol / Título de Anotador</label>
+              <input type="text" id="profileEditRoleInput" class="form-input" placeholder="Ej. Anotador Oficial WBSC" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Licencia / Credencial</label>
+              <input type="text" id="profileEditLicenseInput" class="form-input" placeholder="Ej. Cert. FVB #89" required>
+            </div>
           </div>
-          <div style="background:var(--bg-surface-elevated); border:1px solid var(--border-subtle); padding:0.9rem; border-radius:var(--radius-md); text-align:center;">
-            <div id="metricPlays" style="font-size:1.8rem; font-weight:800; color:var(--violet); line-height:1;">1,420</div>
-            <div style="font-size:0.72rem; color:var(--text-secondary); margin-top:0.3rem;">Jugadas Procesadas</div>
+
+          <button type="submit" id="btnSaveProfileChanges" class="btn-nav btn-primary" style="justify-content:center; padding:0.65rem; font-weight:700;">
+            💾 Guardar Cambios de Perfil
+          </button>
+        </form>
+
+        <!-- Métricas Acumuladas -->
+        <div>
+          <h5 style="font-size:0.85rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:0.5rem;">
+            📊 Métricas Acumuladas en Vivo
+          </h5>
+
+          <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:0.75rem;">
+            <div style="background:var(--bg-surface-elevated); border:1px solid var(--border-subtle); padding:0.8rem; border-radius:var(--radius-md); text-align:center;">
+              <div id="metricGames" style="font-size:1.6rem; font-weight:800; color:var(--cyan); line-height:1;">30</div>
+              <div style="font-size:0.7rem; color:var(--text-secondary); margin-top:0.25rem;">Partidos Anotados</div>
+            </div>
+            <div style="background:var(--bg-surface-elevated); border:1px solid var(--border-subtle); padding:0.8rem; border-radius:var(--radius-md); text-align:center;">
+              <div id="metricInnings" style="font-size:1.6rem; font-weight:800; color:var(--emerald); line-height:1;">270</div>
+              <div style="font-size:0.7rem; color:var(--text-secondary); margin-top:0.25rem;">Innings Registrados</div>
+            </div>
+            <div style="background:var(--bg-surface-elevated); border:1px solid var(--border-subtle); padding:0.8rem; border-radius:var(--radius-md); text-align:center;">
+              <div id="metricPlays" style="font-size:1.6rem; font-weight:800; color:var(--violet); line-height:1;">1,850</div>
+              <div style="font-size:0.7rem; color:var(--text-secondary); margin-top:0.25rem;">Jugadas Procesadas</div>
+            </div>
           </div>
         </div>
+
       </div>
-      <div class="modal-footer">
+      <div class="modal-footer" style="justify-content:space-between;">
         <button id="logoutBtn" class="btn-nav" style="border-color:var(--crimson); color:var(--crimson);">
-          Cerrar Sesión
+          🚪 Cerrar Sesión
         </button>
-        <button class="btn-nav btn-primary btn-close-modal">Aceptar</button>
+        <button class="btn-nav btn-close-modal">Cerrar</button>
       </div>
     </div>
   </div>
@@ -774,18 +823,35 @@
                 <input type="text" id="visNameInput" class="form-input" placeholder="Ej. Zulia" required value="Zulia">
               </div>
 
-              <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:0.5rem;">
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.5rem;">
                 <div class="form-group">
-                  <label class="form-label">Abrev.</label>
+                  <label class="form-label">Abreviatura</label>
                   <input type="text" id="visAbbrInput" class="form-input" maxlength="4" placeholder="ZUL" required value="ZUL">
                 </div>
                 <div class="form-group">
-                  <label class="form-label">Color</label>
+                  <label class="form-label">Color Distintivo</label>
                   <input type="color" id="visColorInput" class="form-input" style="padding:2px; height:38px; cursor:pointer;" value="#EAB308">
                 </div>
-                <div class="form-group">
-                  <label class="form-label">Logo / Emoji</label>
-                  <input type="text" id="visLogoInput" class="form-input" maxlength="4" value="🦅">
+              </div>
+
+              <!-- Logo selector / Image upload -->
+              <div class="form-group">
+                <label class="form-label">Logo del Equipo (Emoji o Imagen PNG/JPG)</label>
+                <div style="display:flex; align-items:center; gap:0.6rem;">
+                  <div id="visLogoPreview" class="team-logo-badge" style="width:44px; height:44px; min-width:44px; font-size:1.4rem; background:#EAB308; border-color:var(--border-highlight);">🦅</div>
+                  <div style="flex:1; display:flex; flex-direction:column; gap:0.3rem;">
+                    <div style="display:flex; gap:0.4rem;">
+                      <input type="text" id="visLogoInput" class="form-input" style="flex:1;" placeholder="Emoji o texto" value="🦅">
+                      <label class="btn-nav" style="cursor:pointer; font-size:0.75rem; padding:0.25rem 0.6rem; border-color:var(--cyan); color:var(--cyan); white-space:nowrap;" title="Subir logo en JPG o PNG">
+                        <span>🖼️ Subir</span>
+                        <input type="file" id="visLogoFileInput" accept="image/png, image/jpeg, image/webp" style="display:none;">
+                      </label>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                      <span style="font-size:0.68rem; color:var(--text-muted);">Sube tu escudo o escribe un emoji</span>
+                      <button type="button" id="visLogoResetBtn" style="display:none; background:none; border:none; color:var(--crimson); font-size:0.68rem; cursor:pointer; text-decoration:underline;">Quitar foto</button>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -807,18 +873,35 @@
                 <input type="text" id="homeNameInput" class="form-input" placeholder="Ej. Lara" required value="Lara">
               </div>
 
-              <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:0.5rem;">
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.5rem;">
                 <div class="form-group">
-                  <label class="form-label">Abrev.</label>
+                  <label class="form-label">Abreviatura</label>
                   <input type="text" id="homeAbbrInput" class="form-input" maxlength="4" placeholder="LAR" required value="LAR">
                 </div>
                 <div class="form-group">
-                  <label class="form-label">Color</label>
+                  <label class="form-label">Color Distintivo</label>
                   <input type="color" id="homeColorInput" class="form-input" style="padding:2px; height:38px; cursor:pointer;" value="#DC2626">
                 </div>
-                <div class="form-group">
-                  <label class="form-label">Logo / Emoji</label>
-                  <input type="text" id="homeLogoInput" class="form-input" maxlength="4" value="🐦">
+              </div>
+
+              <!-- Logo selector / Image upload -->
+              <div class="form-group">
+                <label class="form-label">Logo del Equipo (Emoji o Imagen PNG/JPG)</label>
+                <div style="display:flex; align-items:center; gap:0.6rem;">
+                  <div id="homeLogoPreview" class="team-logo-badge" style="width:44px; height:44px; min-width:44px; font-size:1.4rem; background:#DC2626; border-color:var(--border-highlight);">🐦</div>
+                  <div style="flex:1; display:flex; flex-direction:column; gap:0.3rem;">
+                    <div style="display:flex; gap:0.4rem;">
+                      <input type="text" id="homeLogoInput" class="form-input" style="flex:1;" placeholder="Emoji o texto" value="🐦">
+                      <label class="btn-nav" style="cursor:pointer; font-size:0.75rem; padding:0.25rem 0.6rem; border-color:var(--emerald); color:var(--emerald); white-space:nowrap;" title="Subir logo en JPG o PNG">
+                        <span>🖼️ Subir</span>
+                        <input type="file" id="homeLogoFileInput" accept="image/png, image/jpeg, image/webp" style="display:none;">
+                      </label>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                      <span style="font-size:0.68rem; color:var(--text-muted);">Sube tu escudo o escribe un emoji</span>
+                      <button type="button" id="homeLogoResetBtn" style="display:none; background:none; border:none; color:var(--crimson); font-size:0.68rem; cursor:pointer; text-decoration:underline;">Quitar foto</button>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

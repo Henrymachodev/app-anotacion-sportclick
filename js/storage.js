@@ -102,12 +102,17 @@ const StorageService = {
           const userEmail = (defUser.email || '').toLowerCase().trim();
           const isDeleted = deletedIds.includes(defUser.id) || deletedIds.includes(userEmail);
           if (!isDeleted) {
-            const exists = list.some(u => 
+            const existingIdx = list.findIndex(u => 
               (u.email && u.email.toLowerCase().trim() === userEmail) ||
               u.id === defUser.id
             );
-            if (!exists) {
+            if (existingIdx === -1) {
               list.push(defUser);
+            } else {
+              // Reparar credenciales por defecto si estaban vacías
+              if (!list[existingIdx].password) {
+                list[existingIdx].password = defUser.password;
+              }
             }
           }
         });
@@ -221,7 +226,34 @@ const StorageService = {
     const cleanInput = (emailOrUser || '').trim().toLowerCase();
     const cleanPass = (password || '').trim();
 
-    // 1. Verificación local en LocalStorage
+    if (!cleanInput || !cleanPass) return null;
+
+    const deletedIds = this.getDeletedUserIds();
+
+    // 1. Verificación directa contra anotadores semilla (Garantiza acceso instantáneo a Henry Macho y demos oficiales)
+    const defaultMatch = DEFAULT_USERS_DATABASE.find(u => {
+      const uEmail = (u.email || '').trim().toLowerCase();
+      const uName = (u.name || '').trim().toLowerCase();
+      const uUserPart = uEmail.split('@')[0];
+      return (uEmail === cleanInput || uName === cleanInput || uUserPart === cleanInput);
+    });
+
+    if (defaultMatch && (defaultMatch.password || '').trim() === cleanPass) {
+      const isDeleted = deletedIds.includes(defaultMatch.id) || deletedIds.includes((defaultMatch.email || '').toLowerCase().trim());
+      if (!isDeleted) {
+        // Asegurar que el usuario activo esté almacenado en la lista local
+        const currentList = this.getUsersList();
+        const exists = currentList.some(u => u.id === defaultMatch.id || (u.email || '').toLowerCase().trim() === (defaultMatch.email || '').toLowerCase().trim());
+        if (!exists) {
+          currentList.unshift(defaultMatch);
+          localStorage.setItem(STORAGE_KEYS.USERS_LIST, JSON.stringify(currentList));
+        }
+        this.setUser(defaultMatch);
+        return defaultMatch;
+      }
+    }
+
+    // 2. Verificación en LocalStorage (anotadores creados o editados desde el panel admin)
     const users = this.getUsersList();
     const found = users.find(u => {
       const uEmail = (u.email || '').trim().toLowerCase();
@@ -239,7 +271,7 @@ const StorageService = {
       return found;
     }
 
-    // 2. Verificación en la base de datos Supabase Cloud (si no se halló en este dispositivo)
+    // 3. Verificación en la base de datos Supabase Cloud (si no se halló en este dispositivo)
     if (typeof SupabaseService !== 'undefined' && SupabaseService.isConfigured()) {
       try {
         const cloudUser = await SupabaseService.authenticateCloud(cleanInput, cleanPass);
@@ -249,7 +281,7 @@ const StorageService = {
           return cloudUser;
         }
       } catch (err) {
-        console.warn('Fallo comprobación en nube Supabase:', err);
+        console.warn('Verificación en nube Supabase fuera de línea o con error:', err);
       }
     }
 

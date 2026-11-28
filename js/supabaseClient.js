@@ -61,13 +61,19 @@ const SupabaseService = {
     }
 
     try {
-      const { data, error } = await this.client
+      const pingPromise = this.client
         .from('games')
         .select('id')
         .limit(1);
 
+      const timeoutPromise = new Promise((_, reject) => 
+        setTimeout(() => reject(new Error('Tiempo de espera agotado al conectar con Supabase (verifique URL y clave).')), 4000)
+      );
+
+      const { data, error } = await Promise.race([pingPromise, timeoutPromise]);
+
       if (error) {
-        return { success: false, message: error.message || 'Error consultando la tabla games.' };
+        return { success: false, message: error.message || 'Error consultando la base de datos en la nube.' };
       }
 
       return { success: true, message: '¡Conexión exitosa con Supabase PostgreSQL!' };
@@ -237,6 +243,7 @@ const SupabaseService = {
         license: user.license || 'Licencia Registrada',
         role: user.role || 'Anotador Oficial',
         status: user.status || 'Activo',
+        avatar_url: user.photo || user.avatar_url || '',
         games_scored: (metrics && metrics.gamesScored) || user.gamesScored || 0,
         innings_logged: (metrics && metrics.inningsLogged) || user.inningsLogged || 0,
         plays_processed: (metrics && metrics.playsProcessed) || user.playsProcessed || 0,
@@ -279,6 +286,8 @@ const SupabaseService = {
         license: item.license || 'Licencia Oficial',
         role: item.role || 'Anotador Oficial',
         status: item.status || 'Activo',
+        photo: item.avatar_url || '',
+        avatar_url: item.avatar_url || '',
         gamesScored: item.games_scored || 0,
         inningsLogged: item.innings_logged || 0,
         playsProcessed: item.plays_processed || 0,
@@ -296,15 +305,43 @@ const SupabaseService = {
     if (!this.isConfigured() || !this.client) return null;
 
     try {
-      // 1. Verificar en tabla scorer_profiles
-      const { data, error } = await this.client
-        .from('scorer_profiles')
-        .select('*')
-        .or(`email.ilike.${identity},name.ilike.${identity}`);
+      const cleanIdentity = (identity || '').trim().toLowerCase();
+      const cleanPassword = (password || '').trim();
 
-      if (!error && data && data.length > 0) {
-        const found = data.find(u => {
-          const passMatch = (u.password || '').trim() === (password || '').trim();
+      // 1. Timeout seguro para evitar congelamiento de UI (máx 3.5s)
+      const withTimeout = (promise, ms = 3500) => {
+        return Promise.race([
+          promise,
+          new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout Supabase')), ms))
+        ]);
+      };
+
+      // 2. Buscar en tabla scorer_profiles por email
+      let cloudUsers = null;
+      try {
+        const { data, error } = await withTimeout(
+          this.client.from('scorer_profiles').select('*').eq('email', cleanIdentity)
+        );
+        if (!error && data && data.length > 0) {
+          cloudUsers = data;
+        }
+      } catch (e) {}
+
+      // 3. Si no se halló por email, intentar por nombre
+      if (!cloudUsers || cloudUsers.length === 0) {
+        try {
+          const { data, error } = await withTimeout(
+            this.client.from('scorer_profiles').select('*').ilike('name', cleanIdentity)
+          );
+          if (!error && data && data.length > 0) {
+            cloudUsers = data;
+          }
+        } catch (e) {}
+      }
+
+      if (cloudUsers && cloudUsers.length > 0) {
+        const found = cloudUsers.find(u => {
+          const passMatch = (u.password || '').trim() === cleanPassword;
           return passMatch && u.status !== 'Inactivo';
         });
 
@@ -314,9 +351,11 @@ const SupabaseService = {
             name: found.name,
             email: found.email,
             password: found.password,
-            license: found.license,
-            role: found.role,
-            status: found.status,
+            license: found.license || 'WBSC Nivel II',
+            role: found.role || 'Anotador Oficial',
+            status: found.status || 'Activo',
+            photo: found.avatar_url || '',
+            avatar_url: found.avatar_url || '',
             gamesScored: found.games_scored || 0,
             inningsLogged: found.innings_logged || 0,
             playsProcessed: found.plays_processed || 0
@@ -324,30 +363,32 @@ const SupabaseService = {
         }
       }
 
-      // 2. Intentar autenticación vía Supabase Auth
+      // 4. Intentar autenticación vía Supabase Auth
       try {
-        const { data: authData, error: authErr } = await this.client.auth.signInWithPassword({
-          email: identity,
-          password: password
-        });
+        const { data: authData, error: authErr } = await withTimeout(
+          this.client.auth.signInWithPassword({
+            email: cleanIdentity,
+            password: cleanPassword
+          })
+        );
 
         if (!authErr && authData && authData.user) {
           return {
             id: authData.user.id,
-            name: authData.user.user_metadata?.name || identity.split('@')[0],
+            name: authData.user.user_metadata?.name || cleanIdentity.split('@')[0],
             email: authData.user.email,
-            password: password,
+            password: cleanPassword,
             license: 'Anotador Verificado Supabase',
             role: 'Anotador Oficial',
             status: 'Activo',
+            photo: authData.user.user_metadata?.avatar_url || '',
+            avatar_url: authData.user.user_metadata?.avatar_url || '',
             gamesScored: 0,
             inningsLogged: 0,
             playsProcessed: 0
           };
         }
-      } catch (authE) {
-        // Continuar
-      }
+      } catch (authE) {}
 
       return null;
     } catch (e) {

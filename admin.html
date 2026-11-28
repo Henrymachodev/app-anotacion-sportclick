@@ -191,10 +191,13 @@
           <span style="font-size:0.72rem; color:var(--text-secondary);">Media entradas procesadas</span>
         </div>
 
-        <div class="admin-kpi-card">
-          <span style="font-size:0.75rem; font-weight:700; text-transform:uppercase; color:var(--text-muted);">Supabase Cloud DB</span>
-          <div id="kpiDbStatus" class="kpi-num" style="font-size:1.4rem; color:var(--emerald); margin-top:0.3rem;">🟢 En Línea</div>
-          <span id="kpiDbUrl" style="font-size:0.72rem; color:var(--text-secondary); text-overflow:ellipsis; overflow:hidden; white-space:nowrap;">
+        <div class="admin-kpi-card" style="cursor:pointer;" onclick="openSbAdminModal()" title="Configurar conexión con base de datos en la nube">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:0.75rem; font-weight:700; text-transform:uppercase; color:var(--text-muted);">Supabase Cloud DB</span>
+            <span style="font-size:0.72rem; color:var(--cyan); text-decoration:underline; font-weight:600;">⚙️ Configurar</span>
+          </div>
+          <div id="kpiDbStatus" class="kpi-num" style="font-size:1.3rem; color:var(--emerald); margin-top:0.3rem;">⏳ Verificando...</div>
+          <span id="kpiDbUrl" style="font-size:0.72rem; color:var(--text-secondary); text-overflow:ellipsis; overflow:hidden; white-space:nowrap; display:block;">
             https://tvdrmjndvevsfvtbtvtj.supabase.co
           </span>
         </div>
@@ -401,6 +404,56 @@
     </div>
   </div>
 
+  <!-- Modal: Conexión con Supabase Cloud desde Admin -->
+  <div id="sbAdminModal" class="modal-overlay">
+    <div class="modal-content" style="max-width: 600px;">
+      <div class="modal-header">
+        <h3 class="modal-title">
+          <span>☁️</span>
+          <span>Configurar Base de Datos Supabase (PostgreSQL)</span>
+        </h3>
+        <button class="btn-icon" onclick="closeSbAdminModal()">✕</button>
+      </div>
+      <div class="modal-body" style="display:flex; flex-direction:column; gap:1rem;">
+        <p style="font-size:0.85rem; color:var(--text-secondary); margin:0;">
+          Configura las credenciales de tu proyecto Supabase para sincronizar automáticamente los perfiles de anotadores, credenciales y partidos en la nube.
+        </p>
+
+        <form id="sbAdminForm" style="display:flex; flex-direction:column; gap:0.85rem;">
+          <div class="form-group">
+            <label class="form-label" for="sbAdminUrlInput">Project URL de Supabase</label>
+            <input type="url" id="sbAdminUrlInput" class="form-input" placeholder="https://tu-proyecto.supabase.co" required>
+            <span style="font-size:0.7rem; color:var(--text-muted);">Encuéntralo en Supabase -> Project Settings -> API -> Project URL</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="sbAdminKeyInput">Project API Key (anon / public)</label>
+            <input type="text" id="sbAdminKeyInput" class="form-input" placeholder="sb_publishable_... o eyJhbGciOi..." required>
+            <span style="font-size:0.7rem; color:var(--text-muted);">Encuéntralo en Supabase -> Project Settings -> API -> Project API keys (anon)</span>
+          </div>
+
+          <div id="sbAdminTestStatus" style="display:none; padding:0.6rem; border-radius:var(--radius-md); font-size:0.8rem;"></div>
+
+          <div style="background:var(--bg-surface-elevated); border:1px solid var(--border-subtle); padding:0.75rem; border-radius:var(--radius-md); font-size:0.75rem; color:var(--text-secondary);">
+            💡 <strong>Esquema SQL:</strong> Recuerda ejecutar el script de <code>materiales/supabase_schema.sql</code> en el SQL Editor de tu proyecto Supabase para crear las tablas y políticas de seguridad.
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-top:0.4rem;">
+            <button type="button" id="btnTestSbAdmin" class="btn-nav" style="border-color:var(--cyan); color:var(--cyan);">
+              🧪 Probar Conexión
+            </button>
+            <div style="display:flex; gap:0.5rem;">
+              <button type="button" class="btn-nav" onclick="closeSbAdminModal()">Cerrar</button>
+              <button type="submit" class="btn-nav btn-primary">
+                💾 Guardar y Conectar
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toastContainer" class="toast-container"></div>
 
@@ -472,6 +525,81 @@
         showLoginGate();
         showToast('Sesión de administrador cerrada');
       });
+
+      // Supabase Config Form in Admin
+      const sbAdminForm = document.getElementById('sbAdminForm');
+      if (sbAdminForm) {
+        sbAdminForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const url = document.getElementById('sbAdminUrlInput').value.trim();
+          const key = document.getElementById('sbAdminKeyInput').value.trim();
+          SupabaseService.saveConfig(url, key);
+          showToast('Credenciales de Supabase guardadas correctamente');
+          closeSbAdminModal();
+          renderAdminKPIs();
+
+          // Sincronizar usuarios locales con la nube
+          try {
+            const users = StorageService.getUsersList();
+            for (const u of users) {
+              await SupabaseService.syncProfile(u, {
+                gamesScored: u.gamesScored || 0,
+                inningsLogged: u.inningsLogged || 0,
+                playsProcessed: u.playsProcessed || 0
+              });
+            }
+            showToast('Anotadores sincronizados con la nube');
+          } catch (syncErr) {
+            console.warn('Error sincronizando con la nube:', syncErr);
+          }
+        });
+      }
+
+      const btnTestSbAdmin = document.getElementById('btnTestSbAdmin');
+      if (btnTestSbAdmin) {
+        btnTestSbAdmin.addEventListener('click', async () => {
+          const url = document.getElementById('sbAdminUrlInput').value.trim();
+          const key = document.getElementById('sbAdminKeyInput').value.trim();
+          const statusBox = document.getElementById('sbAdminTestStatus');
+          if (!url || !key) {
+            alert('Ingresa primero la URL y la API Key de Supabase');
+            return;
+          }
+
+          btnTestSbAdmin.disabled = true;
+          btnTestSbAdmin.textContent = '⏳ Probando conexión...';
+          SupabaseService.saveConfig(url, key);
+
+          try {
+            const res = await SupabaseService.testConnection();
+            if (statusBox) {
+              statusBox.style.display = 'block';
+              if (res.success) {
+                statusBox.style.background = 'var(--emerald-dark)';
+                statusBox.style.color = 'var(--emerald)';
+                statusBox.style.border = '1px solid var(--emerald)';
+                statusBox.textContent = '✅ ' + res.message;
+              } else {
+                statusBox.style.background = 'var(--crimson-dark)';
+                statusBox.style.color = 'var(--crimson)';
+                statusBox.style.border = '1px solid var(--crimson)';
+                statusBox.textContent = '❌ ' + res.message;
+              }
+            }
+          } catch (e) {
+            if (statusBox) {
+              statusBox.style.display = 'block';
+              statusBox.style.background = 'var(--crimson-dark)';
+              statusBox.style.color = 'var(--crimson)';
+              statusBox.style.border = '1px solid var(--crimson)';
+              statusBox.textContent = '❌ Error de red o servidor no encontrado.';
+            }
+          } finally {
+            btnTestSbAdmin.disabled = false;
+            btnTestSbAdmin.textContent = '🧪 Probar Conexión';
+          }
+        });
+      }
 
       // Toggle contraseña en modal de edición
       const editTogglePassBtn = document.getElementById('editTogglePassBtn');
@@ -613,13 +741,41 @@
       document.getElementById('kpiTotalGames').textContent = games.length;
       document.getElementById('kpiTotalInnings').textContent = totalInnings;
 
+      const kpiStatus = document.getElementById('kpiDbStatus');
+      const kpiUrl = document.getElementById('kpiDbUrl');
+
       if (typeof SupabaseService !== 'undefined' && SupabaseService.isConfigured()) {
         const config = SupabaseService.getConfig();
-        document.getElementById('kpiDbStatus').textContent = '🟢 En Línea';
-        document.getElementById('kpiDbUrl').textContent = config.url;
+        if (kpiUrl) kpiUrl.textContent = config.url;
+        if (kpiStatus) {
+          kpiStatus.textContent = '⏳ Comprobando...';
+          kpiStatus.style.color = 'var(--cyan)';
+        }
+
+        SupabaseService.testConnection().then(res => {
+          if (res.success) {
+            if (kpiStatus) {
+              kpiStatus.textContent = '🟢 En Línea';
+              kpiStatus.style.color = 'var(--emerald)';
+            }
+          } else {
+            if (kpiStatus) {
+              kpiStatus.textContent = '🔴 Desconectado';
+              kpiStatus.style.color = 'var(--crimson)';
+            }
+          }
+        }).catch(() => {
+          if (kpiStatus) {
+            kpiStatus.textContent = '🔴 Desconectado';
+            kpiStatus.style.color = 'var(--crimson)';
+          }
+        });
       } else {
-        document.getElementById('kpiDbStatus').textContent = '⚪ LocalStorage';
-        document.getElementById('kpiDbUrl').textContent = 'Configurar en la app principal';
+        if (kpiStatus) {
+          kpiStatus.textContent = '⚪ Modo Local';
+          kpiStatus.style.color = 'var(--text-muted)';
+        }
+        if (kpiUrl) kpiUrl.textContent = 'Haz clic para conectar Supabase';
       }
     }
 
@@ -628,14 +784,25 @@
       const tbody = document.getElementById('scorersTableBody');
       if (!tbody) return;
 
-      tbody.innerHTML = users.map((u, idx) => `
+      tbody.innerHTML = users.map((u, idx) => {
+        const initials = (u.name || 'AN').split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase();
+        const avatarHtml = (u.photo || u.avatar_url)
+          ? `<img src="${u.photo || u.avatar_url}" alt="${u.name}" style="width:28px; height:28px; min-width:28px; border-radius:50%; object-fit:cover; border:1px solid var(--cyan);">`
+          : `<div style="width:28px; height:28px; min-width:28px; border-radius:50%; background:linear-gradient(135deg, var(--cyan), var(--violet)); display:flex; align-items:center; justify-content:center; font-size:0.68rem; font-weight:800; color:#0B0E14;">${initials}</div>`;
+
+        return `
         <tr>
-          <td><strong>${u.name}</strong></td>
+          <td>
+            <div style="display:flex; align-items:center; gap:0.5rem;">
+              ${avatarHtml}
+              <strong>${u.name}</strong>
+            </div>
+          </td>
           <td>${u.email}</td>
           <td>
             <div class="password-toggle-wrap">
               <span id="passSpan_${u.id}">••••••••</span>
-              <button type="button" class="btn-nav" style="padding:0.15rem 0.4rem; font-size:0.7rem;" onclick="togglePasswordVisibility('${u.id}', '${u.password}')">
+              <button type="button" class="btn-nav" style="padding:0.15rem 0.4rem; font-size:0.7rem;" onclick="togglePasswordVisibility('${u.id}')" title="Mostrar/Ocultar clave">
                 👁️
               </button>
             </div>
@@ -662,7 +829,8 @@
             </div>
           </td>
         </tr>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function renderGlobalGamesTable() {
@@ -733,10 +901,28 @@
       if (modal) modal.classList.remove('open');
     };
 
-    window.togglePasswordVisibility = function(userId, realPassword) {
+    window.openSbAdminModal = function() {
+      const cfg = SupabaseService.getConfig();
+      document.getElementById('sbAdminUrlInput').value = cfg.url || '';
+      document.getElementById('sbAdminKeyInput').value = cfg.anonKey || '';
+      const statusBox = document.getElementById('sbAdminTestStatus');
+      if (statusBox) statusBox.style.display = 'none';
+      const m = document.getElementById('sbAdminModal');
+      if (m) m.classList.add('open');
+    };
+
+    window.closeSbAdminModal = function() {
+      const m = document.getElementById('sbAdminModal');
+      if (m) m.classList.remove('open');
+    };
+
+    window.togglePasswordVisibility = function(userId) {
       const span = document.getElementById(`passSpan_${userId}`);
+      if (!span) return;
       if (span.textContent === '••••••••') {
-        span.textContent = realPassword;
+        const users = StorageService.getUsersList();
+        const user = users.find(u => u.id === userId);
+        span.textContent = (user && user.password) ? user.password : '••••••••';
         span.style.color = 'var(--cyan)';
         span.style.fontFamily = 'monospace';
       } else {
