@@ -8,6 +8,14 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚾</text></svg>">
   <link rel="stylesheet" href="css/styles.css">
   <script>
+    // Inicialización inmediata del tema para evitar parpadeos
+    try {
+      const savedTheme = localStorage.getItem('scs_app_theme');
+      if (savedTheme === 'light') {
+        document.documentElement.classList.add('light-theme');
+      }
+    } catch (e) {}
+
     // Acceso directo a /admin sin botones visibles en el home
     if (window.location.pathname === '/admin' || window.location.pathname === '/admin/' || window.location.hash === '#/admin') {
       window.location.replace('/admin.html');

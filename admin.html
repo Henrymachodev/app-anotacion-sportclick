@@ -7,6 +7,14 @@
   <meta name="description" content="Dashboard de administración para gestionar usuarios, perfiles de anotadores y partidos de Sport Click Stats.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>">
   <link rel="stylesheet" href="css/styles.css">
+  <script>
+    try {
+      const savedTheme = localStorage.getItem('scs_app_theme');
+      if (savedTheme === 'light') {
+        document.documentElement.classList.add('light-theme');
+      }
+    } catch (e) {}
+  </script>
   <style>
     .admin-gate-wrap {
       min-height: 100vh;
@@ -157,6 +165,9 @@
         <span class="card-pill" style="border-color:var(--emerald); color:var(--emerald);">
           ● Super Admin Conectado
         </span>
+        <button id="adminThemeToggleBtn" class="btn-icon" title="Cambiar tema Claro / Oscuro">
+          <span id="adminThemeIcon">🌙</span>
+        </button>
         <a href="/" class="btn-nav" title="Abrir interfaz de anotación">
           <span>⚾</span>
           <span>Ir a la App Principal</span>
@@ -464,9 +475,28 @@
   <script>
     // Admin Dashboard Logic
     document.addEventListener('DOMContentLoaded', () => {
+      initAdminTheme();
       initAdminAuth();
       attachAdminEvents();
     });
+
+    function initAdminTheme() {
+      const theme = StorageService.getTheme();
+      const isLight = theme === 'light';
+      document.body.classList.toggle('light-theme', isLight);
+      document.documentElement.classList.toggle('light-theme', isLight);
+      const icon = document.getElementById('adminThemeIcon');
+      if (icon) icon.textContent = isLight ? '☀️' : '🌙';
+
+      document.getElementById('adminThemeToggleBtn')?.addEventListener('click', () => {
+        const light = document.body.classList.toggle('light-theme');
+        document.documentElement.classList.toggle('light-theme', light);
+        const newTheme = light ? 'light' : 'dark';
+        StorageService.setTheme(newTheme);
+        if (icon) icon.textContent = light ? '☀️' : '🌙';
+        showToast(light ? '☀️ Modo Claro activado' : '🌙 Modo Oscuro activado');
+      });
+    }
 
     function initAdminAuth() {
       const isAuth = StorageService.isAdminLoggedIn();

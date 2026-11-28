@@ -158,13 +158,10 @@ function initDOMElements() {
  */
 function initTheme() {
   const savedTheme = StorageService.getTheme();
-  if (savedTheme === 'light') {
-    DOM.body.classList.add('light-theme');
-    DOM.themeIcon.textContent = '☀️';
-  } else {
-    DOM.body.classList.remove('light-theme');
-    DOM.themeIcon.textContent = '🌙';
-  }
+  const isLight = savedTheme === 'light';
+  DOM.body.classList.toggle('light-theme', isLight);
+  document.documentElement.classList.toggle('light-theme', isLight);
+  if (DOM.themeIcon) DOM.themeIcon.textContent = isLight ? '☀️' : '🌙';
 }
 
 /**
@@ -172,8 +169,10 @@ function initTheme() {
  */
 function toggleTheme() {
   const isLight = DOM.body.classList.toggle('light-theme');
-  DOM.themeIcon.textContent = isLight ? '☀️' : '🌙';
+  document.documentElement.classList.toggle('light-theme', isLight);
+  if (DOM.themeIcon) DOM.themeIcon.textContent = isLight ? '☀️' : '🌙';
   StorageService.setTheme(isLight ? 'light' : 'dark');
+  showToast(isLight ? '☀️ Modo Claro activado' : '🌙 Modo Oscuro activado');
 }
 
 /**

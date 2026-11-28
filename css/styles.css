@@ -63,45 +63,147 @@
 }
 
 /* Light Theme Override */
+html.light-theme,
+html.light-theme body,
 body.light-theme {
-  --bg-base: #F3F4F6;
+  --bg-base: #F8FAFC;
   --bg-surface: #FFFFFF;
-  --bg-surface-elevated: #F8FAFC;
-  --bg-surface-hover: #EDF2F7;
-  --border-subtle: #E2E8F0;
-  --border-highlight: #CBD5E1;
+  --bg-surface-elevated: #F1F5F9;
+  --bg-surface-hover: #E2E8F0;
+  --border-subtle: #CBD5E1;
+  --border-highlight: #94A3B8;
   
-  --text-primary: #111827;
-  --text-secondary: #4B5563;
-  --text-muted: #6B7280;
+  --text-primary: #0F172A;
+  --text-secondary: #334155;
+  --text-muted: #64748B;
 
   --cyan: #0284C7;
-  --cyan-glow: rgba(2, 132, 199, 0.18);
-  --cyan-dark: rgba(2, 132, 199, 0.08);
+  --cyan-glow: rgba(2, 132, 199, 0.22);
+  --cyan-dark: rgba(2, 132, 199, 0.1);
 
   --violet: #7C3AED;
-  --violet-glow: rgba(124, 58, 237, 0.18);
-  --violet-dark: rgba(124, 58, 237, 0.08);
+  --violet-glow: rgba(124, 58, 237, 0.2);
+  --violet-dark: rgba(124, 58, 237, 0.1);
 
   --emerald: #059669;
-  --emerald-glow: rgba(5, 150, 105, 0.18);
-  --emerald-dark: rgba(5, 150, 105, 0.08);
+  --emerald-glow: rgba(5, 150, 105, 0.2);
+  --emerald-dark: rgba(5, 150, 105, 0.1);
 
   --crimson: #E11D48;
-  --crimson-glow: rgba(225, 29, 72, 0.18);
-  --crimson-dark: rgba(225, 29, 72, 0.08);
+  --crimson-glow: rgba(225, 29, 72, 0.2);
+  --crimson-dark: rgba(225, 29, 72, 0.1);
 
   --amber: #D97706;
-  --amber-glow: rgba(217, 119, 6, 0.18);
-  --amber-dark: rgba(217, 119, 6, 0.08);
+  --amber-glow: rgba(217, 119, 6, 0.2);
+  --amber-dark: rgba(217, 119, 6, 0.1);
 
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
-  --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.12);
 
-  --field-grass: #e2ede5;
-  --field-dirt: #ede4db;
-  --field-line: rgba(0, 0, 0, 0.15);
+  --field-grass: #dcfce7;
+  --field-dirt: #fef3c7;
+  --field-line: rgba(15, 23, 42, 0.35);
+}
+
+/* Light Theme Component Specific Enhancements */
+body.light-theme .brand-text h1 {
+  background: linear-gradient(90deg, #0F172A 40%, var(--cyan) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+body.light-theme .btn-primary {
+  background: linear-gradient(135deg, #0284C7 0%, #7C3AED 100%);
+  border-color: #0284C7;
+  color: #FFFFFF !important;
+  box-shadow: 0 2px 10px rgba(2, 132, 199, 0.25);
+}
+
+body.light-theme .btn-primary:hover {
+  background: linear-gradient(135deg, #0369A1 0%, #6D28D9 100%);
+  color: #FFFFFF !important;
+}
+
+body.light-theme .btn-hit {
+  background: linear-gradient(135deg, #ECFDF5 0%, #E0F2FE 100%);
+  border-color: #A7F3D0;
+  color: #047857;
+}
+
+body.light-theme .btn-hit:hover {
+  background: #059669;
+  border-color: #047857;
+  color: #FFFFFF;
+}
+
+body.light-theme .btn-out {
+  background: linear-gradient(135deg, #FFF1F2 0%, #FFE4E6 100%);
+  border-color: #FECDD3;
+  color: #BE123C;
+}
+
+body.light-theme .btn-out:hover {
+  background: #E11D48;
+  border-color: #BE123C;
+  color: #FFFFFF;
+}
+
+body.light-theme .base-cushion {
+  fill: #E2E8F0;
+  stroke: #94A3B8;
+}
+
+body.light-theme .base-cushion.occupied {
+  fill: #F59E0B;
+  stroke: #D97706;
+  filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.6));
+}
+
+body.light-theme .base-cushion.home-plate {
+  fill: #FFFFFF;
+  stroke: #94A3B8;
+}
+
+body.light-theme .login-gate-overlay {
+  background: radial-gradient(circle at 50% 20%, rgba(2, 132, 199, 0.12) 0%, rgba(241, 245, 249, 0.98) 75%);
+}
+
+body.light-theme .admin-gate-wrap {
+  background: radial-gradient(circle at top, rgba(2, 132, 199, 0.1) 0%, #F1F5F9 70%);
+}
+
+body.light-theme .modal-overlay {
+  background: rgba(15, 23, 42, 0.6);
+}
+
+body.light-theme .modal-content {
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.18);
+}
+
+body.light-theme .strike-zone-container {
+  background: #F8FAFC;
+  border-color: #CBD5E1;
+}
+
+body.light-theme .strike-zone-grid {
+  border-color: #0284C7;
+  background: rgba(2, 132, 199, 0.05);
+}
+
+body.light-theme .batter-spotlight {
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.08) 0%, rgba(124, 58, 237, 0.08) 100%);
+  border-color: #0284C7;
+}
+
+body.light-theme .batter-jersey-badge {
+  background: #0284C7;
+  color: #FFFFFF;
+}
+
+body.light-theme .current-matchup-bar {
+  background: #F8FAFC;
+  border-color: #E2E8F0;
 }
 
 /* Reset and Base */
@@ -1432,25 +1534,7 @@ body.light-theme .brand-text h1 {
   display: none;
 }
 
-/* Responsive adjustments */
-@media (max-width: 1024px) {
-  .bento-grid {
-    grid-template-columns: 1fr;
-  }
-  .scoreboard-grid {
-    grid-template-columns: 1fr;
-    text-align: center;
-  }
-  .team-box, .team-box.home-box {
-    justify-content: center;
-    flex-direction: row;
-    text-align: center;
-  }
-  .top-navbar {
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-}
+
 
 /* ==========================================================================
    LINEUP & ROSTER EDITOR STYLES
@@ -1575,11 +1659,7 @@ body.light-theme .brand-text h1 {
   gap: 1rem;
 }
 
-@media (max-width: 640px) {
-  .battery-config-box, .form-row-2 {
-    grid-template-columns: 1fr;
-  }
-}
+
 
 /* ==========================================================================
    FOOTER STYLES
@@ -1723,6 +1803,449 @@ body.light-theme .brand-text h1 {
   color: #3bf17e;
   text-shadow: 0 0 10px rgba(37, 211, 102, 0.5);
 }
+
+/* ==========================================================================
+   RESPONSIVE DESIGN (TABLETS & MEDIUM DESKTOPS <= 1024px)
+   ========================================================================== */
+@media (max-width: 1024px) {
+  .bento-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .bento-grid > .bento-card:nth-child(3) {
+    grid-column: span 2;
+  }
+  .top-navbar {
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+}
+
+/* ==========================================================================
+   RESPONSIVE DESIGN (MOBILE PHONES & TABLETS PORTRAIT <= 768px)
+   ========================================================================== */
+@media (max-width: 768px) {
+  /* Prevent horizontal viewport overflow */
+  html, body {
+    overflow-x: hidden;
+    width: 100%;
+    position: relative;
+  }
+
+  .main-wrapper {
+    padding: 0.6rem 0.65rem 2.5rem;
+    gap: 0.75rem;
+  }
+
+  /* 1. Header & Navigation: 2-row mobile layout */
+  .top-navbar {
+    padding: 0.5rem 0.65rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .brand-wrapper {
+    gap: 0.45rem;
+  }
+
+  .brand-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 1.1rem;
+    border-radius: var(--radius-sm);
+  }
+
+  .brand-text h1 {
+    font-size: 0.95rem;
+    line-height: 1.1;
+  }
+
+  .brand-text .brand-tag {
+    display: none; /* Hide subtitle to preserve vertical viewport */
+  }
+
+  .mode-toggle-group {
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .mode-btn {
+    padding: 0.3rem 0.55rem;
+    font-size: 0.72rem;
+  }
+
+  .user-badge {
+    padding: 2px 4px 2px 2px;
+  }
+
+  .user-name-sm {
+    display: none; /* Show only avatar badge on mobile */
+  }
+
+  /* Swipeable horizontal toolbar for action buttons on mobile */
+  .nav-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    width: 100%;
+    gap: 0.35rem;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+
+  .nav-actions::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav-actions .btn-nav {
+    flex-shrink: 0;
+    padding: 0.35rem 0.6rem;
+    font-size: 0.75rem;
+    height: 34px;
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+  }
+
+  .btn-icon {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+  }
+
+  /* 2. Scoreboard Banner: Dedicated mobile layout */
+  .scoreboard-banner {
+    padding: 0.65rem 0.75rem;
+    border-radius: var(--radius-md);
+  }
+
+  .scoreboard-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  /* Status bar on top: Inning + Count */
+  .game-center-meta {
+    order: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border-subtle);
+    padding-bottom: 0.4rem;
+  }
+
+  .inning-display-badge {
+    font-size: 0.78rem;
+    padding: 0.25rem 0.65rem;
+  }
+
+  .count-indicators {
+    padding: 0.25rem 0.55rem;
+    gap: 0.55rem;
+  }
+
+  .count-item .label {
+    font-size: 0.68rem;
+  }
+
+  .count-dots .dot {
+    width: 8px;
+    height: 8px;
+  }
+
+  /* Team rows: Clean, aligned, never wrapped awkwardly */
+  .team-box {
+    order: 2;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-surface-elevated);
+    border: 1px solid var(--border-subtle);
+    padding: 0.45rem 0.75rem;
+    border-radius: var(--radius-md);
+    gap: 0.5rem;
+  }
+
+  .team-box.home-box {
+    order: 3;
+    flex-direction: row !important;
+    text-align: left !important;
+  }
+
+  .team-logo-badge {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    font-size: 1.15rem;
+    border-radius: var(--radius-sm);
+  }
+
+  .team-details {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .team-details .team-city {
+    font-size: 0.65rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .team-details .team-name {
+    font-size: 1rem;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .team-score-num {
+    font-size: 1.85rem;
+    font-weight: 800;
+    min-width: 36px;
+    text-align: right;
+  }
+
+  .current-matchup-bar {
+    margin-top: 0.4rem;
+    padding: 0.4rem 0.6rem;
+    font-size: 0.72rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
+  }
+
+  /* 3. Bento Grid: 1 column on mobile */
+  .bento-grid {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .bento-grid > .bento-card:nth-child(3) {
+    grid-column: span 1;
+  }
+
+  .bento-card {
+    padding: 0.85rem;
+    border-radius: var(--radius-md);
+  }
+
+  .card-header {
+    margin-bottom: 0.65rem;
+    padding-bottom: 0.35rem;
+  }
+
+  .card-title {
+    font-size: 0.88rem;
+  }
+
+  /* 4. Diamond Field */
+  .diamond-svg-wrap {
+    max-width: 240px;
+    margin: 0 auto;
+  }
+
+  .runner-status-item {
+    font-size: 0.75rem;
+    padding: 0.35rem 0.55rem;
+  }
+
+  .base-actions-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.35rem;
+  }
+
+  .btn-base-action {
+    font-size: 0.72rem;
+    padding: 0.4rem 0.2rem;
+  }
+
+  /* 5. Scoring Action Keypad on mobile */
+  .scoring-group-label {
+    font-size: 0.7rem;
+    margin-top: 0.2rem;
+  }
+
+  .scoring-btn-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.35rem;
+  }
+
+  .scoring-btn-grid.outs-grid {
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 0.35rem;
+  }
+
+  .scoring-btn-grid.advances-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.35rem;
+  }
+
+  .score-action-btn {
+    min-height: 48px;
+    padding: 0.45rem 0.2rem;
+    border-radius: var(--radius-sm);
+  }
+
+  .score-action-btn .btn-code {
+    font-size: 1rem;
+  }
+
+  .score-action-btn .btn-desc {
+    font-size: 0.6rem;
+    white-space: nowrap;
+  }
+
+  /* 6. Strike Zone / Pitch by Pitch */
+  .strike-zone-wrapper {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .strike-zone-container {
+    width: 190px;
+    height: 210px;
+    padding: 16px;
+  }
+
+  .strike-zone-grid {
+    width: 120px;
+    height: 140px;
+  }
+
+  .pitch-controls-column {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4rem;
+  }
+
+  .btn-pitch-type {
+    padding: 0.45rem 0.65rem;
+    font-size: 0.75rem;
+  }
+
+  /* 7. Stats Panel & Tables */
+  .stats-panel-section {
+    padding: 0.85rem;
+  }
+
+  .stats-nav-tabs {
+    gap: 0.3rem;
+    padding-bottom: 0.25rem;
+  }
+
+  .stats-tab-btn {
+    font-size: 0.78rem;
+    padding: 0.4rem 0.7rem;
+  }
+
+  .battery-quick-bar {
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    padding: 0.4rem 0.6rem;
+  }
+
+  .btn-battery {
+    font-size: 0.74rem;
+    padding: 0.3rem 0.6rem;
+  }
+
+  .table-responsive-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    width: 100%;
+  }
+
+  .stats-data-table th,
+  .stats-data-table td {
+    padding: 0.45rem 0.5rem;
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+
+  /* 8. Modals on mobile */
+  .modal-overlay {
+    padding: 0.5rem;
+  }
+
+  .modal-content {
+    width: 96%;
+    max-width: 96%;
+    max-height: 94vh;
+    padding: 1rem 0.85rem;
+    border-radius: var(--radius-lg);
+  }
+
+  .form-row-2,
+  .battery-config-box {
+    grid-template-columns: 1fr !important;
+    gap: 0.65rem;
+  }
+
+  /* 9. Login Gate Card on Mobile */
+  .login-gate-card {
+    padding: 1.5rem 1.15rem;
+    width: 96%;
+    max-width: 96%;
+    gap: 1rem;
+  }
+
+  .login-gate-card h2 {
+    font-size: 1.25rem;
+  }
+
+  /* 10. Admin Panel on Mobile */
+  .admin-kpi-grid {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 0.6rem;
+  }
+
+  .admin-kpi-card {
+    padding: 0.85rem;
+  }
+
+  .kpi-num {
+    font-size: 1.6rem;
+  }
+}
+
+/* ==========================================================================
+   EXTRA COMPACT MOBILE PHONES (<= 400px - iPhone SE, Galaxy A)
+   ========================================================================== */
+@media (max-width: 400px) {
+  .brand-text h1 {
+    font-size: 0.88rem;
+  }
+
+  .mode-btn {
+    padding: 0.25rem 0.45rem;
+    font-size: 0.68rem;
+  }
+
+  .scoring-btn-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .scoring-btn-grid.outs-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  .admin-kpi-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
 
 
 
