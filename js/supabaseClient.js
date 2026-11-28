@@ -73,6 +73,13 @@ const SupabaseService = {
       const { data, error } = await Promise.race([pingPromise, timeoutPromise]);
 
       if (error) {
+        if (error.code === 'PGRST205' || (error.message && error.message.includes('schema cache'))) {
+          return {
+            success: false,
+            needsSchema: true,
+            message: 'Conectado a Supabase exitosamente, pero falta ejecutar el script en el SQL Editor (falta la tabla games).'
+          };
+        }
         return { success: false, message: error.message || 'Error consultando la base de datos en la nube.' };
       }
 

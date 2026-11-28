@@ -70,23 +70,29 @@ ALTER TABLE public.checkpoints ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.scorer_profiles ENABLE ROW LEVEL SECURITY;
 
 -- Políticas para 'games'
+DROP POLICY IF EXISTS "Permitir lectura pública de partidos" ON public.games;
 CREATE POLICY "Permitir lectura pública de partidos" 
   ON public.games FOR SELECT USING (true);
 
+DROP POLICY IF EXISTS "Permitir inserción y actualización de partidos" ON public.games;
 CREATE POLICY "Permitir inserción y actualización de partidos" 
   ON public.games FOR ALL USING (true) WITH CHECK (true);
 
 -- Políticas para 'checkpoints'
+DROP POLICY IF EXISTS "Permitir lectura de checkpoints" ON public.checkpoints;
 CREATE POLICY "Permitir lectura de checkpoints" 
   ON public.checkpoints FOR SELECT USING (true);
 
+DROP POLICY IF EXISTS "Permitir inserción y gestión de checkpoints" ON public.checkpoints;
 CREATE POLICY "Permitir inserción y gestión de checkpoints" 
   ON public.checkpoints FOR ALL USING (true) WITH CHECK (true);
 
 -- Políticas para 'scorer_profiles'
+DROP POLICY IF EXISTS "Permitir lectura de perfiles" ON public.scorer_profiles;
 CREATE POLICY "Permitir lectura de perfiles" 
   ON public.scorer_profiles FOR SELECT USING (true);
 
+DROP POLICY IF EXISTS "Permitir gestión de perfiles" ON public.scorer_profiles;
 CREATE POLICY "Permitir gestión de perfiles" 
   ON public.scorer_profiles FOR ALL USING (true) WITH CHECK (true);
 

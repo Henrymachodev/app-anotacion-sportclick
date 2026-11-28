@@ -609,6 +609,11 @@
                 statusBox.style.color = 'var(--emerald)';
                 statusBox.style.border = '1px solid var(--emerald)';
                 statusBox.textContent = '✅ ' + res.message;
+              } else if (res.needsSchema) {
+                statusBox.style.background = 'var(--amber-dark)';
+                statusBox.style.color = 'var(--amber)';
+                statusBox.style.border = '1px solid var(--amber)';
+                statusBox.textContent = '⚠️ ' + res.message;
               } else {
                 statusBox.style.background = 'var(--crimson-dark)';
                 statusBox.style.color = 'var(--crimson)';
@@ -787,6 +792,11 @@
             if (kpiStatus) {
               kpiStatus.textContent = '🟢 En Línea';
               kpiStatus.style.color = 'var(--emerald)';
+            }
+          } else if (res.needsSchema) {
+            if (kpiStatus) {
+              kpiStatus.textContent = '🟡 Falta Script SQL';
+              kpiStatus.style.color = 'var(--amber)';
             }
           } else {
             if (kpiStatus) {
